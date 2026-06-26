@@ -261,6 +261,12 @@
         <input type="text" id="team2-name-input" class="player-input" value="فريق 2" maxlength="20"
           style="border-color:var(--rose-lt);" />
       </div>
+      <p style="text-align:center; font-size:1rem; color:var(--text-muted); margin:16px 0 6px;">🏆 الفريق اللي يوصل لـ يفوز:</p>
+      <div style="display:flex; gap:10px; justify-content:center; margin-bottom:4px;" id="charades-limit-group">
+        <button class="charades-limit-btn" data-limit="5" style="flex:1; padding:12px; border-radius:50px; border:2px solid rgba(124,58,237,0.4); background:rgba(124,58,237,0.1); color:var(--text); font-family:'Cairo',sans-serif; font-size:1.1rem; font-weight:800; cursor:pointer;">5 نقاط</button>
+        <button class="charades-limit-btn" data-limit="7" id="charades-limit-default" style="flex:1; padding:12px; border-radius:50px; border:2px solid var(--gold-lt); background:rgba(245,158,11,0.2); color:var(--text); font-family:'Cairo',sans-serif; font-size:1.1rem; font-weight:800; cursor:pointer;">7 نقاط ⭐</button>
+        <button class="charades-limit-btn" data-limit="10" style="flex:1; padding:12px; border-radius:50px; border:2px solid rgba(225,29,72,0.4); background:rgba(225,29,72,0.1); color:var(--text); font-family:'Cairo',sans-serif; font-size:1.1rem; font-weight:800; cursor:pointer;">10 نقاط</button>
+      </div>
       <button id="btn-charades-start" class="btn-primary mt-20"
         style="background:linear-gradient(135deg, var(--purple), var(--rose));">
         <span>يلا نبدأ التحدي!</span><span class="btn-icon">🎬</span>
@@ -296,6 +302,20 @@
     <button class="btn-back mt-20" onclick="showCharadesScreen('screen-home')"
       style="width:100%; padding:14px; background:transparent; border:none; color:var(--text-muted); cursor:pointer;">🏠
       الرئيسية</button>
+  </div>
+
+  <!-- Charades Winner Screen -->
+  <div id="screen-charades-winner" class="screen">
+    <div style="text-align:center; max-width:500px;">
+      <div style="font-size:100px; animation:float 2s ease-in-out infinite; margin-bottom:20px;">🏆</div>
+      <h2 style="font-size:clamp(2.5rem,8vw,4.5rem); font-weight:900; background:linear-gradient(135deg,var(--gold-lt),var(--rose-lt)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; margin-bottom:16px;">الفائز الليلة!</h2>
+      <div id="charades-winner-name" style="font-size:clamp(2.5rem,10vw,5rem); font-weight:900; color:var(--gold-lt); margin-bottom:30px;"></div>
+      <div id="charades-final-scores" style="display:flex; gap:20px; justify-content:center; margin-bottom:30px;"></div>
+      <button id="btn-charades-new-game" class="btn-primary" style="background:linear-gradient(135deg,var(--purple),var(--rose));">
+        <span>لعبة جديدة</span><span class="btn-icon">🔄</span>
+      </button>
+      <button onclick="showCharadesScreen('screen-home')" class="btn-back mt-20" style="width:100%; padding:14px; background:transparent; border:none; color:var(--text-muted); cursor:pointer;">🏠 الرئيسية</button>
+    </div>
   </div>
 
   <!-- Charades QR Scan -->
@@ -386,6 +406,13 @@
         <button id="imp-btn-add-player" class="btn-add">➕</button>
       </div>
       <p id="imp-setup-error" class="error-msg hidden">⚠️ أضف 3 لاعبين على الأقل!</p>
+      <!-- Round count selector -->
+      <p style="text-align:center; font-size:1rem; color:var(--text-muted); margin:16px 0 6px;">🏆 كم جولة تلعبون؟</p>
+      <div style="display:flex; gap:10px; justify-content:center; margin-bottom:4px;">
+        <button class="imp-round-btn" data-rounds="3" style="flex:1; padding:12px; border-radius:50px; border:2px solid rgba(124,58,237,0.4); background:rgba(124,58,237,0.1); color:var(--text); font-family:'Cairo',sans-serif; font-size:1.1rem; font-weight:800; cursor:pointer;">3 جولات</button>
+        <button class="imp-round-btn" data-rounds="5" id="imp-round-default" style="flex:1; padding:12px; border-radius:50px; border:2px solid var(--gold-lt); background:rgba(245,158,11,0.2); color:var(--text); font-family:'Cairo',sans-serif; font-size:1.1rem; font-weight:800; cursor:pointer;">5 جولات ⭐</button>
+        <button class="imp-round-btn" data-rounds="7" style="flex:1; padding:12px; border-radius:50px; border:2px solid rgba(225,29,72,0.4); background:rgba(225,29,72,0.1); color:var(--text); font-family:'Cairo',sans-serif; font-size:1.1rem; font-weight:800; cursor:pointer;">7 جولات</button>
+      </div>
       <button id="imp-btn-confirm-players" class="btn-primary mt-20"
         style="background:linear-gradient(135deg,#7c3aed,#e11d48)">
         <span>يلا نبدأ!</span><span class="btn-icon">🕵️</span>
@@ -436,55 +463,61 @@
     </div>
   </div>
 
-  <!-- Showdown -->
+  <!-- Showdown: Discussion Instructions -->
   <div id="screen-imp-showdown" class="screen">
     <div class="showdown-card">
       <div class="showdown-header">
         <div class="trap-icon-sm">🗣️</div>
         <h2 style="color:var(--purple-lt)">وقت الكشف!</h2>
       </div>
-      <p class="showdown-instruction" style="font-size:1.4rem;color:var(--text);font-weight:700;margin-bottom:20px;">
-        الجولة <span id="imp-showdown-round"></span>
-      </p>
-      <div style="display:flex; flex-direction:column; gap:16px; margin-top:10px;">
-        <div
-          style="display:flex; align-items:flex-start; gap:16px; background:rgba(124,58,237,0.08); border:1px solid rgba(124,58,237,0.25); border-radius:var(--radius-sm); padding:18px 20px;">
-          <span
-            style="background:linear-gradient(135deg, var(--purple), var(--teal)); color:#fff; font-size:1.1rem; font-weight:900; width:38px; height:38px; border-radius:50%; display:flex; align-items:center; justify-content:center; flex-shrink:0;">1</span>
-          <p style="font-size:1.1rem; font-weight:600; line-height:1.6; color:var(--text);">كل لاعب يقول إجابته بصوت
-            عالٍ للمجموعة 🗣️</p>
-        </div>
-        <div
-          style="display:flex; align-items:flex-start; gap:16px; background:rgba(124,58,237,0.08); border:1px solid rgba(124,58,237,0.25); border-radius:var(--radius-sm); padding:18px 20px;">
-          <span
-            style="background:linear-gradient(135deg, var(--purple), var(--teal)); color:#fff; font-size:1.1rem; font-weight:900; width:38px; height:38px; border-radius:50%; display:flex; align-items:center; justify-content:center; flex-shrink:0;">2</span>
-          <p style="font-size:1.1rem; font-weight:600; line-height:1.6; color:var(--text);">ناقشوا وجادلوا — مين إجابته
-            تبدو غريبة؟ 🤔</p>
-        </div>
-        <div
-          style="display:flex; align-items:flex-start; gap:16px; background:rgba(124,58,237,0.08); border:1px solid rgba(124,58,237,0.25); border-radius:var(--radius-sm); padding:18px 20px;">
-          <span
-            style="background:linear-gradient(135deg, var(--purple), var(--teal)); color:#fff; font-size:1.1rem; font-weight:900; width:38px; height:38px; border-radius:50%; display:flex; align-items:center; justify-content:center; flex-shrink:0;">3</span>
-          <p style="font-size:1.1rem; font-weight:600; line-height:1.6; color:var(--text);">صوّتوا على من تعتقدون إنه
-            الإمبوستر! 🗳️</p>
-        </div>
-      </div>
-      <button id="btn-imp-start-vote" class="btn-primary btn-wide mt-20"
+      <p style="font-size:1.3rem; font-weight:700; color:var(--text); text-align:center; margin-bottom:20px;">الجولة <span id="imp-showdown-round"></span> — كل واحد يقول إجابته بصوت عالٍ!</p>
+      <div style="display:flex; flex-direction:column; gap:12px; margin-bottom:24px;" id="imp-say-answers-list"></div>
+      <button id="btn-imp-show-crew-q" class="btn-primary btn-wide"
         style="background:linear-gradient(135deg,#7c3aed,#e11d48)">
-        <span>الكل صوّت — أظهر النتيجة 🗳️</span>
+        <span>الكل قال — اعرض سؤال الكريو 🔍</span>
       </button>
     </div>
   </div>
 
-  <!-- Vote -->
-  <div id="screen-imp-vote" class="screen">
+  <!-- Crew Question Reveal -->
+  <div id="screen-imp-crew-q" class="screen">
+    <div class="showdown-card" style="text-align:center;">
+      <div style="font-size:60px; margin-bottom:16px;">📋</div>
+      <h2 style="color:var(--purple-lt); margin-bottom:16px;">سؤال الكريو</h2>
+      <div style="background:rgba(124,58,237,0.12); border:2px solid rgba(124,58,237,0.4); border-radius:var(--radius); padding:28px;">
+        <p id="imp-crew-q-text" style="font-size:clamp(1.4rem,3vw,2rem); font-weight:800; line-height:1.6; color:var(--text);"></p>
+      </div>
+      <p style="font-size:1rem; color:var(--text-muted); margin-top:16px; font-style:italic;">الإمبوستر سمع سؤالاً مختلفاً خلي تجادلوا 🤔</p>
+      <button id="btn-imp-start-vote" class="btn-primary btn-wide mt-20"
+        style="background:linear-gradient(135deg,#7c3aed,#e11d48)">
+        <span>ابدأ التصويت 🗳️</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Per-player vote pass screen -->
+  <div id="screen-imp-vote-pass" class="screen">
+    <div class="briefing-layout" style="align-items:center; text-align:center;">
+      <div style="font-size:100px; margin-bottom:20px;">🗳️</div>
+      <p style="font-size:2rem; color:var(--text-muted); font-weight:600;">مرّر الجهاز لـ</p>
+      <div id="imp-vote-pass-name" style="font-size:clamp(3rem,10vw,5.5rem); font-weight:900; background:linear-gradient(135deg,var(--rose-lt),var(--gold-lt)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; line-height:1.2; animation:popIn 0.4s cubic-bezier(0.34,1.56,0.64,1);"></div>
+      <p style="font-size:1.4rem; color:var(--text-muted); margin-top:16px;">👀 بس هو يشوف الشاشة</p>
+      <button id="btn-imp-vote-ready" class="btn-primary btn-wide mt-20"
+        style="background:linear-gradient(135deg,#7c3aed,#e11d48)">
+        <span>جاهز للتصويت ✌️</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Per-player vote cast -->
+  <div id="screen-imp-vote-cast" class="screen">
     <div class="showdown-card">
       <div class="showdown-header">
         <div class="trap-icon-sm">🗳️</div>
-        <h2 style="color:var(--purple-lt)">من خسر التصويت؟</h2>
+        <h2 style="color:var(--purple-lt)">صوتك يا <span id="imp-vote-caster-name"></span></h2>
       </div>
-      <p class="showdown-instruction">اضغط على الشخص اللي أخذ أكثر أصوات</p>
-      <div id="imp-vote-buttons" class="decision-buttons"></div>
+      <p class="showdown-instruction">من تعتقد إنه الإمبوستر؟</p>
+      <div id="imp-vote-cast-buttons" class="decision-buttons"></div>
     </div>
   </div>
 
@@ -537,12 +570,12 @@
     </div>
   </div>
 
-  <script src="questions.js?v=2"></script>
+  <script src="questions.js?v=3"></script>
   <script src="imposter-questions.js?v=2"></script>
-  <script src="game.js?v=4"></script>
-  <script src="imposter-game.js?v=2"></script>
-  <script src="charades-words.js?v=3"></script>
-  <script src="charades-game.js?v=3"></script>
+  <script src="game.js?v=5"></script>
+  <script src="imposter-game.js?v=3"></script>
+  <script src="charades-words.js?v=4"></script>
+  <script src="charades-game.js?v=4"></script>
 </body>
 
 </html>

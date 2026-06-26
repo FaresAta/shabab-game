@@ -22,6 +22,7 @@ const State = {
   currentQ: null,
   usedQs: new Set(),
   victimRotationIdx: 0,   // cycles through players in order
+  questionIdx: 0,         // sequential question pointer
   ROUNDS_TO_WIN: 7,
 };
 
@@ -31,11 +32,10 @@ const shuffle = arr => [...arr].sort(() => Math.random() - 0.5);
 const $ = id => document.getElementById(id);
 
 function pickQuestion() {
-  const pool = QUESTIONS.filter((_, i) => !State.usedQs.has(i));
-  if (!pool.length) State.usedQs.clear();
-  const available = QUESTIONS.filter((_, i) => !State.usedQs.has(i));
-  const q = rand(available);
-  State.usedQs.add(QUESTIONS.indexOf(q));
+  // Use questions in order — wraps around if all used
+  if (State.questionIdx >= QUESTIONS.length) State.questionIdx = 0;
+  const q = QUESTIONS[State.questionIdx];
+  State.questionIdx++;
   return q;
 }
 
@@ -69,6 +69,7 @@ $('btn-play-trap').addEventListener('click', () => {
   State.players = [];
   State.round = 0;
   State.victimRotationIdx = 0;
+  State.questionIdx = 0;  // restart from first question
   State.usedQs.clear();
   renderPlayerList();
   showScreen('screen-setup');
