@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ألعاب فارس و الباقي 🎮</title>
+  <meta name="description" content="مجموعة ألعاب سهرة تفاعلية مليئة بالتحدي والإثارة" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+
+  <!-- ===== PARTICLE CANVAS ===== -->
+  <canvas id="particleCanvas"></canvas>
+
+  <!-- ===== SCREEN: HOME ===== -->
+  <div id="screen-home" class="screen active">
+    <div class="welcome-glow"></div>
+    <div class="logo-wrap">
+      <div class="trap-icon">🎮</div>
+      <h1 class="game-title" style="font-size:clamp(2rem, 6vw, 3.5rem);">ألعاب فارس و الباقي</h1>
+      <p class="game-subtitle">اختاروا لعبتكم الليلة!</p>
+    </div>
+    <div class="home-cards"
+      style="display:flex; gap:20px; flex-wrap:wrap; justify-content:center; max-width:1000px; width:100%;">
+
+      <!-- Trap Card -->
+      <div class="welcome-card" style="flex:1; min-width:280px; display:flex; flex-direction:column; gap:16px;">
+        <div style="font-size:60px;">🪤</div>
+        <h2 style="font-size:1.8rem; font-weight:800; color:var(--gold-lt);">تحدي المصيدة</h2>
+        <p class="welcome-desc" style="margin-bottom:auto;">لعبة خداع وذكاء وكذب بدم بارد 😈<br />الضحية تحاول كشف
+          الصادق.</p>
+        <button id="btn-play-trap" class="btn-primary">
+          <span>العب الحين</span>
+          <span class="btn-icon">▶</span>
+        </button>
+      </div>
+
+      <!-- Imposter Card -->
+      <div class="welcome-card"
+        style="flex:1; min-width:280px; display:flex; flex-direction:column; gap:16px; border-color:rgba(225,29,72,0.3);">
+        <div style="font-size:60px;">🕵️</div>
+        <h2 style="font-size:1.8rem; font-weight:800; color:var(--rose-lt);">مين الإمبوستر؟</h2>
+        <p class="welcome-desc" style="margin-bottom:auto;">أسئلة متشابهة وإجابات من نفس الفئة 🎭<br />اكشفوا الدخيل
+          بينكم بالنقاش!</p>
+        <button id="btn-play-imposter" class="btn-primary"
+          style="background:linear-gradient(135deg, var(--rose), var(--gold));">
+          <span>العب الحين</span>
+          <span class="btn-icon">▶</span>
+        </button>
+      </div>
+
+      <!-- Charades Card -->
+      <div class="welcome-card"
+        style="flex:1; min-width:280px; display:flex; flex-direction:column; gap:16px; border-color:rgba(124,58,237,0.3);">
+        <div style="font-size:60px;">🎭</div>
+        <h2 style="font-size:1.8rem; font-weight:800; color:var(--purple-lt);">بدون كلام</h2>
+        <p class="welcome-desc" style="margin-bottom:auto;">تمثيل صامت لكلمات إنجليزية 🤫<br />التحدي بين فريقين ومؤقت
+          60 ثانية!</p>
+        <button id="btn-play-charades" class="btn-primary"
+          style="background:linear-gradient(135deg, var(--purple), var(--teal));">
+          <span>العب الحين</span>
+          <span class="btn-icon">▶</span>
+        </button>
+      </div>
+
+    </div>
+    <div class="rules-toggle" id="rules-toggle" style="margin-top:30px;">📜 دليلك للألعاب (القواعد)</div>
+    <div class="rules-box hidden" id="rules-box" style="text-align:right;">
+      <h3>📌 تحدي المصيدة:</h3>
+      <ul style="margin-bottom:16px;">
+        <li>🎯 يُختار لاعب كـ <strong>الضحية</strong> — وهو لا يعرف أطوار الآخرين</li>
+        <li>✅ لاعب واحد هو <strong>الصادق</strong> — يعرف الإجابة الصحيحة</li>
+        <li>😈 الباقون هم <strong>الهبّيدة</strong> — يخترعون إجابات وهمية</li>
+        <li>🏆 الضحية تخمّن من الصادق — إذا نجح يكسب، وإذا فشل يخسر!</li>
+      </ul>
+
+      <h3 style="color:var(--rose-lt);">📌 مين الإمبوستر؟</h3>
+      <ul style="margin-bottom:16px;">
+        <li>👥 الكل يظهر له نفس السؤال، عدا الإمبوستر يظهر له سؤال مختلف!</li>
+        <li>🗣️ الكل يجاوب بصوت عالي ويتناقشوا عشان يكشفوا الإمبوستر من إجابته.</li>
+        <li>🗳️ في النهاية يصوتون.. إذا كشفوه فازوا، وإذا خدعهم فاز بالنقاط!</li>
+      </ul>
+
+      <h3 style="color:var(--purple-lt);">📌 بدون كلام:</h3>
+      <ul>
+        <li>🎭 تحدي تمثيل صامت بين فريقين، معكم وقت يعتمد على صعوبة الكلمة (30 إلى 90 ثانية)!</li>
+        <li>📱 الممثل بيمسح الباركود بجواله عشان تطلع له الكلمة سرًا.</li>
+        <li>❌ إذا خلص الوقت وما عرفوها، الفريق الخصم يقدر يسرق النقطة!</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ===== SCREEN: SETUP (Add Players) ===== -->
+  <div id="screen-setup" class="screen">
+    <div class="screen-header">
+      <div class="trap-icon-sm">🪤</div>
+      <h2>من سيلعب الليلة؟</h2>
+    </div>
+    <div class="setup-card">
+      <p class="setup-hint">أدخلوا أسماء اللاعبين (3 على الأقل)</p>
+      <div id="players-list" class="players-list"></div>
+      <div class="add-player-row">
+        <input type="text" id="player-name-input" class="player-input" placeholder="اسم اللاعب..." maxlength="20" />
+        <button id="btn-add-player" class="btn-add">➕</button>
+      </div>
+      <p id="setup-error" class="error-msg hidden">⚠️ أضف 3 لاعبين على الأقل!</p>
+      <button id="btn-confirm-players" class="btn-primary mt-20">
+        <span>يلا نبدأ!</span>
+        <span class="btn-icon">🎮</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ===== SCREEN: SCOREBOARD ===== -->
+  <div id="screen-scoreboard" class="screen">
+    <div class="screen-header">
+      <div class="trap-icon-sm">🏆</div>
+      <h2 id="round-label">لوحة النتائج</h2>
+    </div>
+    <div id="scoreboard-list" class="scoreboard-list"></div>
+    <button id="btn-next-round" class="btn-primary mt-20">
+      <span>الجولة التالية</span>
+      <span class="btn-icon">⚡</span>
+    </button>
+  </div>
+
+  <!-- ===== SCREEN: VICTIM PASS (Close your eyes!) ===== -->
+  <div id="screen-victim-pass" class="screen">
+    <div class="briefing-layout" style="align-items:center; text-align:center;">
+      <div style="font-size:120px; filter:drop-shadow(0 0 30px rgba(245,158,11,0.6)); margin-bottom:20px;">📱</div>
+      <p style="font-size:2rem; color:var(--text-muted); font-weight:600;">مرّر الجهاز لـ</p>
+      <div id="victim-pass-name" style="font-size:clamp(3.5rem, 12vw, 6rem); font-weight:900; background:linear-gradient(135deg, var(--gold-lt), var(--rose-lt)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; line-height:1.5; padding:10px 0; animation:popIn 0.4s cubic-bezier(0.34,1.56,0.64,1);"></div>
+      <p style="font-size:1.6rem; color:var(--text-muted); line-height:1.7; font-weight:600; margin-top:20px;">الجولة <span id="victim-pass-round"></span><br/>🙈 اغمض عينيك وبس الباقي يشوفوا الشاشة!</p>
+      <button id="btn-victim-pass-ready" class="btn-primary btn-wide mt-20" style="background:linear-gradient(135deg, var(--gold), var(--rose));">
+        <span>الكل شاف؟ أكمل ✔️</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ===== SCREEN: SHARED BRIEFING ===== -->
+  <div id="screen-briefing" class="screen">
+    <div class="briefing-layout">
+
+      <!-- Victim header bar -->
+      <div class="victim-bar">
+        <span class="victim-bar-label">🙈 الضحية تغمض عينيها:</span>
+        <span id="briefing-victim-name" class="victim-bar-name"></span>
+      </div>
+
+      <!-- Question card -->
+      <div class="briefing-question-card">
+        <p class="bq-label">❓ السؤال — الجولة <span id="briefing-round-num"></span></p>
+        <p id="briefing-question-text" class="bq-text"></p>
+      </div>
+
+      <!-- Truth-teller box only -->
+      <div class="role-box truth-box">
+        <div class="role-box-header">
+          <span class="role-box-icon">✅</span>
+          <span class="role-box-title">الصادق هذه الجولة:</span>
+          <span id="briefing-truth-name" class="role-box-player"></span>
+        </div>
+        <div id="answer-hidden" class="answer-hidden">
+          <button id="btn-reveal-answer" class="btn-reveal">
+            <span>👆 يا <span id="reveal-truth-name"></span>، اضغط لتشوف إجابتك</span>
+          </button>
+        </div>
+        <div id="answer-shown" class="answer-shown hidden">
+          <p class="answer-label">الإجابة الصحيحة:</p>
+          <p id="briefing-answer-text" class="answer-text"></p>
+        </div>
+      </div>
+
+      <!-- Proceed button -->
+      <button id="btn-victim-open-eyes" class="btn-primary btn-wide">
+        <span>يا <span id="briefing-victim-name2"></span>، افتح عينيك! 👀</span>
+        <span class="btn-icon">▶️</span>
+      </button>
+
+    </div>
+  </div>
+
+  <!-- ===== SCREEN: SHOWDOWN ===== -->
+  <div id="screen-showdown" class="screen">
+    <div class="showdown-card">
+      <div class="showdown-header">
+        <div class="trap-icon-sm">🎤</div>
+        <h2>وقت الحسم!</h2>
+      </div>
+      <div class="question-display">
+        <p class="q-label">❓ السؤال:</p>
+        <p id="showdown-question" class="q-text"></p>
+      </div>
+      <p class="showdown-instruction">
+        كل لاعب يقول إجابته بصوت عالٍ 🎤<br />
+        🎯 يا <span id="showdown-victim-name"></span>، استمع جيداً ثم اختر من تظن أنه الصادق!
+      </p>
+      <div class="decision-section">
+        <p class="decision-label">⬇️ من اختار الضحية؟</p>
+        <div id="decision-buttons" class="decision-buttons"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== SCREEN: RESULT ===== -->
+  <div id="screen-result" class="screen">
+    <div class="result-card">
+      <div id="result-icon" class="result-icon-big"></div>
+      <h2 id="result-title"></h2>
+      <p id="result-desc" class="result-desc"></p>
+      <div id="result-reveal" class="result-reveal"></div>
+      <button id="btn-to-scoreboard" class="btn-primary mt-20">
+        <span>لوحة النتائج</span>
+        <span class="btn-icon">📊</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ===== SCREEN: WINNER ===== -->
+  <div id="screen-winner" class="screen">
+    <div class="winner-wrap">
+      <div class="confetti-area" id="confetti-area"></div>
+      <div class="crown-icon">👑</div>
+      <h2>اللعبة انتهت!</h2>
+      <p class="winner-sub">بطل الليلة هو...</p>
+      <div id="winner-names" class="winner-names"></div>
+      <div id="final-scoreboard" class="scoreboard-list mt-20"></div>
+      <button id="btn-new-game" class="btn-primary mt-20">
+        <span>لعبة جديدة</span>
+        <span class="btn-icon">🔄</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ========================================================
+       بدون كلام SCREENS
+       ======================================================== -->
+
+  <!-- Charades Setup -->
+  <div id="screen-charades-setup" class="screen">
+    <div class="screen-header">
+      <div class="trap-icon-sm">🎭</div>
+      <h2
+        style="background:linear-gradient(135deg, var(--purple-lt), var(--rose-lt)); -webkit-background-clip:text; -webkit-text-fill-color:transparent;">
+        تجهيز الفرق</h2>
+    </div>
+    <div class="setup-card" style="border-color:rgba(124,58,237,0.3);">
+      <p class="setup-hint">العبوا فريقين! سمّوا فرقكم أو خلوها زي ما هي.</p>
+      <div class="add-player-row">
+        <input type="text" id="team1-name-input" class="player-input" value="فريق 1" maxlength="20"
+          style="border-color:var(--teal-lt);" />
+      </div>
+      <div class="add-player-row">
+        <input type="text" id="team2-name-input" class="player-input" value="فريق 2" maxlength="20"
+          style="border-color:var(--rose-lt);" />
+      </div>
+      <button id="btn-charades-start" class="btn-primary mt-20"
+        style="background:linear-gradient(135deg, var(--purple), var(--rose));">
+        <span>يلا نبدأ التحدي!</span><span class="btn-icon">🎬</span>
+      </button>
+      <button class="btn-back mt-20" onclick="showCharadesScreen('screen-home')"
+        style="width:100%; padding:14px; background:transparent; border:none; color:var(--text-muted); cursor:pointer;">←
+        رجوع</button>
+    </div>
+  </div>
+
+  <!-- Charades Scoreboard -->
+  <div id="screen-charades-scoreboard" class="screen">
+    <div class="screen-header">
+      <div class="trap-icon-sm">🏆</div>
+      <h2>النقاط</h2>
+    </div>
+    <div id="charades-scoreboard-list" class="scoreboard-list"
+      style="display:flex; flex-direction:row; gap:20px; max-width:600px;">
+      <div class="score-row" style="flex:1; flex-direction:column; border-color:var(--teal-lt);">
+        <h3 id="score-team1-name" style="font-size:1.4rem; margin-bottom:10px;"></h3>
+        <span id="score-team1-pts" class="score-pts" style="font-size:2rem; background:none; padding:0;">0</span>
+      </div>
+      <div class="score-row" style="flex:1; flex-direction:column; border-color:var(--rose-lt);">
+        <h3 id="score-team2-name" style="font-size:1.4rem; margin-bottom:10px;"></h3>
+        <span id="score-team2-pts" class="score-pts"
+          style="font-size:2rem; background:none; padding:0; color:var(--rose-lt);">0</span>
+      </div>
+    </div>
+    <button id="btn-charades-next-turn" class="btn-primary mt-20"
+      style="background:linear-gradient(135deg, var(--purple), var(--rose));">
+      <span>الدور التالي</span><span class="btn-icon">⚡</span>
+    </button>
+    <button class="btn-back mt-20" onclick="showCharadesScreen('screen-home')"
+      style="width:100%; padding:14px; background:transparent; border:none; color:var(--text-muted); cursor:pointer;">🏠
+      الرئيسية</button>
+  </div>
+
+  <!-- Charades QR Scan -->
+  <div id="screen-charades-qr" class="screen">
+    <div class="briefing-layout" style="align-items:center; text-align:center;">
+      <div class="victim-bar"
+        style="background:linear-gradient(135deg, rgba(124,58,237,0.2), rgba(124,58,237,0.05)); border-color:rgba(124,58,237,0.5);">
+        <span class="victim-bar-label" style="color:var(--purple-lt);">دور:</span>
+        <span id="charades-turn-team" class="victim-bar-name"
+          style="background:linear-gradient(135deg, var(--purple-lt), #fff); -webkit-background-clip:text; -webkit-text-fill-color:transparent;"></span>
+      </div>
+      <p style="font-size:1.4rem; margin-top:10px;">اختاروا <strong>الممثل</strong> ليقوم بمسح الكود 👇</p>
+
+      <div style="background:#fff; padding:20px; border-radius:20px; margin:20px 0;">
+        <img id="charades-qr-img" src="" alt="QR Code" style="width:250px; height:250px; display:block;" />
+      </div>
+
+      <p style="font-size:1.1rem; color:var(--text-muted); max-width:400px;">
+        امسح الكود بتلفونك لتعرف الكلمة. ممنوع الكلام أو إصدار أي صوت!
+      </p>
+
+      <button id="btn-charades-start-timer" class="btn-primary btn-wide"
+        style="background:linear-gradient(135deg, var(--purple), var(--rose));">
+        <span>الممثل جاهز؟ ابدأ التايمر! ⏱️</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Charades Timer -->
+  <div id="screen-charades-timer" class="screen">
+    <div class="showdown-card" style="text-align:center; max-width:500px;">
+      <h2 style="font-size:2rem; color:var(--gold-lt); margin-bottom:10px;">الوقت يمر!</h2>
+      <p id="charades-timer-team" style="font-size:1.2rem; color:var(--text-muted);"></p>
+
+      <div id="charades-clock"
+        style="font-size:6rem; font-weight:900; margin:30px 0; font-variant-numeric: tabular-nums; color:var(--text);">
+        60</div>
+
+      <div id="charades-timer-buttons" style="display:flex; gap:16px; justify-content:center; flex-wrap:wrap;">
+        <button id="btn-charades-guess-yes" class="btn-primary" style="background:var(--green); flex:1;">
+          جاوبوها الصح! ✅
+        </button>
+        <button id="btn-charades-guess-no" class="btn-primary" style="background:var(--rose); flex:1;">
+          ما عرفوها ❌
+        </button>
+      </div>
+      <!-- Late point button — shows only after time runs out -->
+      <button id="btn-charades-late-yes" class="btn-primary mt-20 hidden"
+        style="background:linear-gradient(135deg, var(--teal), var(--purple)); width:100%;">
+        عرفوها بعد الوقت! 🎁 نقطة للممثلين
+      </button>
+    </div>
+  </div>
+
+  <!-- Charades Result -->
+  <div id="screen-charades-result" class="screen">
+    <div class="result-card" style="border-color:rgba(124,58,237,0.3);">
+      <div id="charades-result-icon" class="result-icon-big"></div>
+      <h2 id="charades-result-title"></h2>
+      <p id="charades-result-desc" class="result-desc"></p>
+      <div class="result-reveal" style="border-color:rgba(124,58,237,0.5); background:rgba(124,58,237,0.1);">
+        <p style="color:var(--text-muted); font-size:1rem; margin-bottom:8px;">الكلمة كانت:</p>
+        <p id="charades-result-word"
+          style="font-size:1.8rem; font-weight:800; color:var(--purple-lt); letter-spacing:1px;"></p>
+      </div>
+      <button id="btn-charades-to-scoreboard" class="btn-primary mt-20"
+        style="background:linear-gradient(135deg, var(--purple), var(--rose));">
+        <span>تحديث النقاط</span><span class="btn-icon">📊</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ========================================================
+       مين الإمبوستر SCREENS
+       ======================================================== -->
+
+  <!-- Imposter Setup -->
+  <div id="screen-imp-setup" class="screen">
+    <div class="screen-header">
+      <div class="trap-icon-sm">🕵️</div>
+      <h2>من سيلعب الليلة؟</h2>
+    </div>
+    <div class="setup-card">
+      <p class="setup-hint">أدخلوا أسماء اللاعبين (3 على الأقل)</p>
+      <div id="imp-players-list" class="players-list"></div>
+      <div class="add-player-row">
+        <input type="text" id="imp-player-name-input" class="player-input" placeholder="اسم اللاعب..." maxlength="20" />
+        <button id="imp-btn-add-player" class="btn-add">➕</button>
+      </div>
+      <p id="imp-setup-error" class="error-msg hidden">⚠️ أضف 3 لاعبين على الأقل!</p>
+      <button id="imp-btn-confirm-players" class="btn-primary mt-20"
+        style="background:linear-gradient(135deg,#7c3aed,#e11d48)">
+        <span>يلا نبدأ!</span><span class="btn-icon">🕵️</span>
+      </button>
+      <button class="btn-back mt-20" onclick="showImpScreen('screen-home')"
+        style="width:100%; padding:14px; background:transparent; border:none; color:var(--text-muted); cursor:pointer;">←
+        رجوع</button>
+    </div>
+  </div>
+
+  <!-- Pass Device -->
+  <div id="screen-imp-pass" class="screen">
+    <div class="briefing-layout" style="align-items:center; text-align:center;">
+      <div style="font-size:120px; filter:drop-shadow(0 0 30px rgba(124,58,237,0.6)); margin-bottom:20px;">📱</div>
+      <p style="font-size:2rem; color:var(--text-muted); font-weight:600;">مرّر الجهاز لـ</p>
+      <div id="imp-pass-name"
+        style="font-size:clamp(3.5rem, 12vw, 6rem); font-weight:900; background:linear-gradient(135deg, var(--rose-lt), var(--gold-lt)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; line-height:1.1; animation:popIn 0.4s cubic-bezier(0.34,1.56,0.64,1);">
+      </div>
+      <p style="font-size:1.6rem; color:var(--text-muted); line-height:1.7; font-weight:600; margin-top:20px;">الجولة
+        <span id="imp-pass-round"></span><br />بس هو يشوف الشاشة 👇</p>
+      <button id="btn-imp-pass-ready" class="btn-primary btn-wide mt-20"
+        style="background:linear-gradient(135deg,#7c3aed,#e11d48)">
+        <span>أنا جاهز، أكمل ✔️</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Question Screen (per player) -->
+  <div id="screen-imp-question" class="screen">
+    <div class="briefing-layout">
+      <p
+        style="text-align:center; font-size:1.3rem; font-weight:700; color:var(--purple-lt); letter-spacing:1px; text-transform:uppercase;">
+        يا <span id="imp-q-player-name"></span></p>
+      <div id="imp-q-badge" class="hidden"></div>
+      <div
+        style="background:rgba(124,58,237,0.1); border:2px solid rgba(124,58,237,0.4); border-radius:var(--radius); padding:30px 34px;">
+        <p style="font-size:1.1rem; color:var(--purple-lt); font-weight:700; margin-bottom:16px; letter-spacing:0.5px;">
+          ❓ سؤالك</p>
+        <p id="imp-q-text"
+          style="font-size:clamp(1.5rem, 3vw, 2rem); font-weight:800; line-height:1.7; color:var(--text);"></p>
+      </div>
+      <p id="imp-q-hint"
+        style="font-size:1.1rem; color:var(--text-muted); text-align:center; line-height:1.6; font-style:italic;"></p>
+      <button id="btn-imp-q-done" class="btn-primary btn-wide"
+        style="background:linear-gradient(135deg,#7c3aed,#e11d48)">
+        <span>حفظت السؤال ✔️</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Showdown -->
+  <div id="screen-imp-showdown" class="screen">
+    <div class="showdown-card">
+      <div class="showdown-header">
+        <div class="trap-icon-sm">🗣️</div>
+        <h2 style="color:var(--purple-lt)">وقت الكشف!</h2>
+      </div>
+      <p class="showdown-instruction" style="font-size:1.4rem;color:var(--text);font-weight:700;margin-bottom:20px;">
+        الجولة <span id="imp-showdown-round"></span>
+      </p>
+      <div style="display:flex; flex-direction:column; gap:16px; margin-top:10px;">
+        <div
+          style="display:flex; align-items:flex-start; gap:16px; background:rgba(124,58,237,0.08); border:1px solid rgba(124,58,237,0.25); border-radius:var(--radius-sm); padding:18px 20px;">
+          <span
+            style="background:linear-gradient(135deg, var(--purple), var(--teal)); color:#fff; font-size:1.1rem; font-weight:900; width:38px; height:38px; border-radius:50%; display:flex; align-items:center; justify-content:center; flex-shrink:0;">1</span>
+          <p style="font-size:1.1rem; font-weight:600; line-height:1.6; color:var(--text);">كل لاعب يقول إجابته بصوت
+            عالٍ للمجموعة 🗣️</p>
+        </div>
+        <div
+          style="display:flex; align-items:flex-start; gap:16px; background:rgba(124,58,237,0.08); border:1px solid rgba(124,58,237,0.25); border-radius:var(--radius-sm); padding:18px 20px;">
+          <span
+            style="background:linear-gradient(135deg, var(--purple), var(--teal)); color:#fff; font-size:1.1rem; font-weight:900; width:38px; height:38px; border-radius:50%; display:flex; align-items:center; justify-content:center; flex-shrink:0;">2</span>
+          <p style="font-size:1.1rem; font-weight:600; line-height:1.6; color:var(--text);">ناقشوا وجادلوا — مين إجابته
+            تبدو غريبة؟ 🤔</p>
+        </div>
+        <div
+          style="display:flex; align-items:flex-start; gap:16px; background:rgba(124,58,237,0.08); border:1px solid rgba(124,58,237,0.25); border-radius:var(--radius-sm); padding:18px 20px;">
+          <span
+            style="background:linear-gradient(135deg, var(--purple), var(--teal)); color:#fff; font-size:1.1rem; font-weight:900; width:38px; height:38px; border-radius:50%; display:flex; align-items:center; justify-content:center; flex-shrink:0;">3</span>
+          <p style="font-size:1.1rem; font-weight:600; line-height:1.6; color:var(--text);">صوّتوا على من تعتقدون إنه
+            الإمبوستر! 🗳️</p>
+        </div>
+      </div>
+      <button id="btn-imp-start-vote" class="btn-primary btn-wide mt-20"
+        style="background:linear-gradient(135deg,#7c3aed,#e11d48)">
+        <span>الكل صوّت — أظهر النتيجة 🗳️</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Vote -->
+  <div id="screen-imp-vote" class="screen">
+    <div class="showdown-card">
+      <div class="showdown-header">
+        <div class="trap-icon-sm">🗳️</div>
+        <h2 style="color:var(--purple-lt)">من خسر التصويت؟</h2>
+      </div>
+      <p class="showdown-instruction">اضغط على الشخص اللي أخذ أكثر أصوات</p>
+      <div id="imp-vote-buttons" class="decision-buttons"></div>
+    </div>
+  </div>
+
+  <!-- Result -->
+  <div id="screen-imp-result" class="screen">
+    <div class="result-card">
+      <div id="imp-result-icon" class="result-icon-big"></div>
+      <h2 id="imp-result-title"></h2>
+      <p id="imp-result-desc" class="result-desc"></p>
+      <div id="imp-result-reveal" class="result-reveal"></div>
+      <button id="btn-imp-to-scoreboard" class="btn-primary mt-20"
+        style="background:linear-gradient(135deg,#7c3aed,#e11d48)">
+        <span>لوحة النتائج</span><span class="btn-icon">📊</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Scoreboard -->
+  <div id="screen-imp-scoreboard" class="screen">
+    <div class="screen-header">
+      <div class="trap-icon-sm">🏆</div>
+      <h2 id="imp-round-label">لوحة النتائج</h2>
+    </div>
+    <div id="imp-scoreboard-list" class="scoreboard-list"></div>
+    <button id="btn-imp-next-round" class="btn-primary mt-20"
+      style="background:linear-gradient(135deg,#7c3aed,#e11d48)">
+      <span>الجولة التالية</span><span class="btn-icon">⚡</span>
+    </button>
+    <button class="btn-back mt-20" onclick="showImpScreen('screen-home')"
+      style="width:100%; padding:14px; background:transparent; border:none; color:var(--text-muted); cursor:pointer;">🏠
+      الرئيسية</button>
+  </div>
+
+  <!-- Winner -->
+  <div id="screen-imp-winner" class="screen">
+    <div class="winner-wrap">
+      <div class="confetti-area" id="imp-confetti-area"></div>
+      <div class="crown-icon">👑</div>
+      <h2>اللعبة انتهت!</h2>
+      <p class="winner-sub">بطل الليلة هو...</p>
+      <div id="imp-winner-names" class="winner-names"></div>
+      <div id="imp-final-scoreboard" class="scoreboard-list mt-20"></div>
+      <button id="btn-imp-new-game" class="btn-primary mt-20"
+        style="background:linear-gradient(135deg,#7c3aed,#e11d48)">
+        <span>لعبة جديدة</span><span class="btn-icon">🔄</span>
+      </button>
+      <button id="btn-imp-home" class="btn-back mt-20"
+        style="width:100%; padding:14px; background:transparent; border:none; color:var(--text-muted); cursor:pointer;">🏠
+        الرئيسية</button>
+    </div>
+  </div>
+
+  <script src="questions.js?v=2"></script>
+  <script src="imposter-questions.js?v=2"></script>
+  <script src="game.js?v=4"></script>
+  <script src="imposter-game.js?v=2"></script>
+  <script src="charades-words.js?v=3"></script>
+  <script src="charades-game.js?v=3"></script>
+</body>
+
+</html>
