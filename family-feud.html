@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Family Feud 🎉</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Anton&family=Oswald:wght@400;600;700&family=Open+Sans:wght@400;700&display=swap');
+
+  :root {
+    --navy:#0a1628; --blue:#0d2144; --mid-blue:#1a3a6b;
+    --gold:#f5c518; --gold2:#e8a800; --gold3:#ffd700;
+    --red:#d62b2b; --green:#1db954;
+    --white:#ffffff; --off:#e8e0cc;
+    --radius:12px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--navy);color:var(--white);font-family:'Oswald',sans-serif;min-height:100vh;overflow-x:hidden;}
+
+  /* ── SCREEN SYSTEM ── */
+  .screen{display:none;min-height:100vh;}
+  .screen.active{display:flex;flex-direction:column;align-items:center;justify-content:center;}
+
+  /* ── TITLE ── */
+  .title-logo{font-family:'Anton',sans-serif;font-size:clamp(3rem,8vw,7rem);
+    background:linear-gradient(180deg,var(--gold3),var(--gold2));
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+    text-align:center;text-shadow:none;letter-spacing:4px;line-height:1;}
+  .title-sub{font-size:1.4rem;color:var(--off);letter-spacing:6px;text-transform:uppercase;margin-top:8px;}
+
+  /* ── SETUP SCREEN ── */
+  #screen-setup{gap:30px;padding:40px 20px;}
+  .setup-card{background:var(--blue);border:2px solid var(--gold);border-radius:20px;
+    padding:40px 50px;width:min(520px,95vw);display:flex;flex-direction:column;gap:20px;}
+  .team-row{display:flex;flex-direction:column;gap:8px;}
+  .team-label{font-size:1rem;color:var(--gold);letter-spacing:2px;text-transform:uppercase;}
+  .team-input{background:var(--mid-blue);border:2px solid rgba(245,197,24,0.4);border-radius:10px;
+    padding:14px 18px;font-family:'Oswald',sans-serif;font-size:1.3rem;font-weight:600;
+    color:var(--white);outline:none;transition:border-color .2s;}
+  .team-input:focus{border-color:var(--gold);}
+  .team-input::placeholder{color:rgba(255,255,255,0.3);}
+  .btn-start{background:linear-gradient(135deg,var(--gold),var(--gold2));color:var(--navy);
+    font-family:'Anton',sans-serif;font-size:1.8rem;letter-spacing:3px;
+    border:none;border-radius:50px;padding:16px 50px;cursor:pointer;
+    transition:transform .15s,box-shadow .15s;box-shadow:0 4px 20px rgba(245,197,24,0.4);}
+  .btn-start:hover{transform:scale(1.05);box-shadow:0 6px 30px rgba(245,197,24,0.6);}
+
+  /* ── GAME SCREEN ── */
+  #screen-game{padding:16px 20px;gap:0;justify-content:flex-start;}
+  
+  /* scoreboard top */
+  .scoreboard-bar{width:100%;max-width:1100px;display:flex;align-items:center;
+    justify-content:space-between;gap:16px;margin-bottom:12px;}
+  .team-score-box{background:var(--mid-blue);border:3px solid var(--gold);border-radius:14px;
+    padding:10px 28px;text-align:center;flex:1;position:relative;}
+  .team-score-box.active-team{border-color:var(--gold3);box-shadow:0 0 20px rgba(253,215,0,0.5);}
+  .team-score-name{font-family:'Anton',sans-serif;font-size:1.4rem;letter-spacing:2px;color:var(--gold);}
+  .team-score-pts{font-size:2.8rem;font-weight:700;color:var(--white);line-height:1;}
+  .pot-box{background:linear-gradient(135deg,rgba(245,197,24,0.15),rgba(245,197,24,0.05));
+    border:2px solid var(--gold);border-radius:14px;padding:10px 24px;text-align:center;flex:0 0 auto;}
+  .pot-label{font-size:0.85rem;color:var(--gold);letter-spacing:3px;text-transform:uppercase;}
+  .pot-value{font-size:2.2rem;font-weight:700;color:var(--gold3);}
+
+  /* question */
+  .question-banner{width:100%;max-width:1100px;background:var(--mid-blue);
+    border:3px solid var(--gold);border-radius:16px;padding:16px 28px;
+    text-align:center;margin-bottom:14px;}
+  .q-number{font-size:0.85rem;color:var(--gold);letter-spacing:4px;text-transform:uppercase;margin-bottom:4px;}
+  .q-text{font-family:'Anton',sans-serif;font-size:clamp(1.3rem,3vw,2rem);
+    color:var(--white);letter-spacing:1px;line-height:1.2;}
+
+  /* answer grid */
+  .answer-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;
+    width:100%;max-width:1100px;margin-bottom:14px;}
+  .answer-cell{background:var(--blue);border:3px solid var(--mid-blue);border-radius:14px;
+    padding:0;cursor:pointer;position:relative;height:72px;overflow:hidden;
+    transition:border-color .2s;}
+  .answer-cell.revealed{border-color:var(--gold);cursor:default;}
+  .answer-cell.revealed-correct{animation:flashGold .5s;}
+  @keyframes flashGold{0%,100%{border-color:var(--gold);}50%{border-color:var(--gold3);box-shadow:0 0 30px var(--gold3);}}
+  .answer-cell:not(.revealed):hover{border-color:rgba(245,197,24,0.5);}
+
+  /* flip card */
+  .flip-inner{width:100%;height:100%;position:relative;transform-style:preserve-3d;
+    transition:transform .5s cubic-bezier(.4,0,.2,1);}
+  .answer-cell.revealed .flip-inner{transform:rotateY(180deg);}
+  .flip-front,.flip-back{position:absolute;inset:0;backface-visibility:hidden;
+    display:flex;align-items:center;padding:0 18px;border-radius:11px;}
+  .flip-front{background:var(--mid-blue);justify-content:center;}
+  .flip-front-num{font-family:'Anton',sans-serif;font-size:2rem;color:rgba(255,255,255,0.15);}
+  .flip-back{background:linear-gradient(135deg,#0d2d5a,#1a3a6b);
+    justify-content:space-between;transform:rotateY(180deg);}
+  .flip-answer{font-family:'Oswald',sans-serif;font-size:1.2rem;font-weight:700;color:var(--white);flex:1;}
+  .flip-pts{background:var(--gold);color:var(--navy);font-family:'Anton',sans-serif;
+    font-size:1.3rem;padding:4px 14px;border-radius:8px;white-space:nowrap;}
+
+  /* controls row */
+  .controls-row{width:100%;max-width:1100px;display:flex;align-items:center;
+    gap:14px;flex-wrap:wrap;}
+  .strikes-display{display:flex;gap:8px;align-items:center;}
+  .strike-x{font-size:2.5rem;color:var(--red);opacity:0.2;transition:opacity .3s,transform .3s;}
+  .strike-x.active{opacity:1;transform:scale(1.2);}
+  .btn-strike{background:var(--red);color:#fff;font-family:'Anton',sans-serif;font-size:1.2rem;
+    letter-spacing:2px;border:none;border-radius:50px;padding:12px 28px;cursor:pointer;
+    transition:transform .15s;box-shadow:0 3px 12px rgba(214,43,43,0.5);}
+  .btn-strike:hover{transform:scale(1.08);}
+  .btn-next{margin-left:auto;background:linear-gradient(135deg,#1a8a4a,#13673a);
+    color:#fff;font-family:'Anton',sans-serif;font-size:1.1rem;letter-spacing:2px;
+    border:none;border-radius:50px;padding:12px 30px;cursor:pointer;transition:transform .15s;}
+  .btn-next:hover{transform:scale(1.06);}
+  .btn-fm{background:linear-gradient(135deg,var(--gold),var(--gold2));color:var(--navy);
+    font-family:'Anton',sans-serif;font-size:1rem;letter-spacing:2px;
+    border:none;border-radius:50px;padding:10px 22px;cursor:pointer;}
+  .control-team-label{font-size:0.85rem;color:var(--gold);letter-spacing:2px;
+    text-transform:uppercase;margin-right:4px;}
+  .control-team-name{font-size:1.1rem;font-weight:700;color:var(--white);}
+
+  /* steal overlay */
+  .overlay{position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:100;
+    display:none;align-items:center;justify-content:center;}
+  .overlay.show{display:flex;}
+  .overlay-card{background:var(--blue);border:3px solid var(--gold);border-radius:24px;
+    padding:40px 50px;max-width:600px;width:90%;text-align:center;display:flex;
+    flex-direction:column;gap:20px;}
+  .overlay-title{font-family:'Anton',sans-serif;font-size:2.5rem;color:var(--gold);letter-spacing:3px;}
+  .overlay-desc{font-size:1.2rem;color:var(--off);line-height:1.6;}
+  .steal-buttons{display:flex;flex-direction:column;gap:12px;max-height:300px;overflow-y:auto;}
+  .btn-steal-opt{background:var(--mid-blue);border:2px solid var(--gold);border-radius:12px;
+    color:#fff;font-family:'Oswald',sans-serif;font-size:1.2rem;font-weight:600;
+    padding:14px 20px;cursor:pointer;transition:background .2s;}
+  .btn-steal-opt:hover{background:rgba(245,197,24,0.2);}
+  .btn-overlay-action{background:linear-gradient(135deg,var(--gold),var(--gold2));
+    color:var(--navy);font-family:'Anton',sans-serif;font-size:1.5rem;letter-spacing:2px;
+    border:none;border-radius:50px;padding:14px 40px;cursor:pointer;}
+
+  /* winner overlay */
+  #overlay-winner .overlay-title{font-size:3rem;}
+  .winner-name{font-family:'Anton',sans-serif;font-size:4rem;color:var(--gold3);
+    animation:pulse 1s ease-in-out infinite alternate;}
+  @keyframes pulse{from{transform:scale(1);}to{transform:scale(1.05);}}
+
+  /* FAST MONEY */
+  #screen-fm{padding:20px;gap:16px;justify-content:flex-start;}
+  .fm-header{font-family:'Anton',sans-serif;font-size:2.5rem;color:var(--gold);
+    letter-spacing:4px;text-align:center;}
+  .fm-target{font-size:1.1rem;color:var(--off);text-align:center;}
+  .fm-player-label{font-family:'Anton',sans-serif;font-size:1.6rem;color:var(--gold3);
+    text-align:center;letter-spacing:2px;}
+  .fm-questions{display:flex;flex-direction:column;gap:10px;width:100%;max-width:800px;}
+  .fm-q-row{background:var(--blue);border:2px solid var(--mid-blue);border-radius:12px;
+    padding:14px 20px;display:flex;gap:14px;align-items:center;}
+  .fm-q-num{background:var(--gold);color:var(--navy);font-family:'Anton',sans-serif;
+    font-size:1.2rem;width:36px;height:36px;border-radius:50%;display:flex;
+    align-items:center;justify-content:center;flex-shrink:0;}
+  .fm-q-text{flex:1;font-size:1.05rem;color:var(--off);}
+  .fm-q-input{background:var(--mid-blue);border:2px solid rgba(245,197,24,0.3);
+    border-radius:8px;padding:8px 14px;font-family:'Oswald',sans-serif;font-size:1rem;
+    color:#fff;outline:none;width:180px;}
+  .fm-q-input:focus{border-color:var(--gold);}
+  .fm-q-pts{font-family:'Anton',sans-serif;font-size:1.4rem;color:var(--gold3);
+    width:50px;text-align:center;}
+  .fm-total-bar{display:flex;justify-content:space-between;align-items:center;
+    width:100%;max-width:800px;background:var(--mid-blue);border-radius:12px;padding:12px 24px;}
+  .fm-total-label{font-size:1rem;color:var(--gold);letter-spacing:2px;text-transform:uppercase;}
+  .fm-total-val{font-family:'Anton',sans-serif;font-size:2rem;color:var(--gold3);}
+  .btn-fm-action{background:linear-gradient(135deg,var(--gold),var(--gold2));
+    color:var(--navy);font-family:'Anton',sans-serif;font-size:1.3rem;letter-spacing:2px;
+    border:none;border-radius:50px;padding:14px 40px;cursor:pointer;align-self:center;}
+
+  /* result overlay */
+  #overlay-fm-result .overlay-title{font-size:2.2rem;}
+  .fm-result-scores{display:flex;gap:30px;justify-content:center;flex-wrap:wrap;margin:10px 0;}
+  .fm-result-col{text-align:center;}
+  .fm-result-pname{font-size:1rem;color:var(--gold);letter-spacing:2px;}
+  .fm-result-score{font-family:'Anton',sans-serif;font-size:3rem;color:var(--white);}
+
+  /* confetti canvas */
+  #confetti-canvas{position:fixed;inset:0;pointer-events:none;z-index:200;}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════ SETUP SCREEN ═══ -->
+<div id="screen-setup" class="screen active">
+  <div style="text-align:center;margin-bottom:30px;">
+    <div class="title-logo">FAMILY FEUD</div>
+    <div class="title-sub">Party Edition</div>
+  </div>
+  <div class="setup-card">
+    <div class="team-row">
+      <div class="team-label">🔵 Team 1 Name</div>
+      <input id="team1-input" class="team-input" placeholder="e.g. The Smiths" maxlength="20"/>
+    </div>
+    <div class="team-row">
+      <div class="team-label">🔴 Team 2 Name</div>
+      <input id="team2-input" class="team-input" placeholder="e.g. The Johnsons" maxlength="20"/>
+    </div>
+    <button class="btn-start" onclick="startGame()">START GAME ▶</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ GAME SCREEN ════ -->
+<div id="screen-game" class="screen">
+
+  <!-- Top scoreboard -->
+  <div class="scoreboard-bar">
+    <div class="team-score-box" id="t1-box">
+      <div class="team-score-name" id="t1-name">Team 1</div>
+      <div class="team-score-pts" id="t1-score">0</div>
+    </div>
+    <div class="pot-box">
+      <div class="pot-label">💰 Pot</div>
+      <div class="pot-value" id="pot-display">0</div>
+    </div>
+    <div class="team-score-box" id="t2-box">
+      <div class="team-score-name" id="t2-name">Team 2</div>
+      <div class="team-score-pts" id="t2-score">0</div>
+    </div>
+  </div>
+
+  <!-- Question banner -->
+  <div class="question-banner">
+    <div class="q-number" id="q-number">QUESTION 1 OF 15</div>
+    <div class="q-text" id="q-text">Loading...</div>
+  </div>
+
+  <!-- Answer grid -->
+  <div class="answer-grid" id="answer-grid"></div>
+
+  <!-- Controls -->
+  <div class="controls-row">
+    <div>
+      <span class="control-team-label">Control:</span>
+      <span class="control-team-name" id="control-display">—</span>
+    </div>
+    <div class="strikes-display">
+      <span class="strike-x" id="sx1">✗</span>
+      <span class="strike-x" id="sx2">✗</span>
+      <span class="strike-x" id="sx3">✗</span>
+    </div>
+    <button class="btn-strike" onclick="addStrike()">❌ STRIKE</button>
+    <button class="btn-next" onclick="nextQuestion()">⏭ NEXT Q</button>
+    <button class="btn-fm" onclick="goFastMoney()">⚡ FAST MONEY</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ FAST MONEY ═════ -->
+<div id="screen-fm" class="screen">
+  <div class="fm-header">⚡ FAST MONEY</div>
+  <div class="fm-target" id="fm-target">Target: 200 points to win!</div>
+  <div class="fm-player-label" id="fm-player-label">PLAYER 1 — Answer quickly!</div>
+  <div class="fm-questions" id="fm-questions"></div>
+  <div class="fm-total-bar">
+    <div class="fm-total-label">Round Total</div>
+    <div class="fm-total-val" id="fm-round-total">0</div>
+  </div>
+  <button class="btn-fm-action" id="fm-action-btn" onclick="fmAction()">LOCK IN ANSWERS ✔</button>
+  <button class="btn-fm-action" style="background:#555;color:#fff;margin-top:-8px;" onclick="backToGame()">← Back to Game</button>
+</div>
+
+<!-- ════════════════════════════════ OVERLAYS ══════════════ -->
+
+<!-- Steal overlay -->
+<div class="overlay" id="overlay-steal">
+  <div class="overlay-card">
+    <div class="overlay-title">🥷 STEAL CHANCE!</div>
+    <div class="overlay-desc" id="steal-desc">Team — guess one answer to steal the pot!</div>
+    <div class="steal-buttons" id="steal-buttons"></div>
+  </div>
+</div>
+
+<!-- Pot winner overlay -->
+<div class="overlay" id="overlay-pot-won">
+  <div class="overlay-card">
+    <div class="overlay-title" id="pot-won-title">💰 POT AWARDED!</div>
+    <div class="overlay-desc" id="pot-won-desc"></div>
+    <button class="btn-overlay-action" onclick="closePotOverlay()">NEXT ROUND →</button>
+  </div>
+</div>
+
+<!-- Game winner overlay -->
+<div class="overlay" id="overlay-winner">
+  <div class="overlay-card">
+    <div class="overlay-title">🏆 WINNER!</div>
+    <div class="winner-name" id="winner-name-display"></div>
+    <div class="overlay-desc" id="winner-score-desc"></div>
+    <button class="btn-overlay-action" onclick="restartGame()">PLAY AGAIN 🔄</button>
+  </div>
+</div>
+
+<!-- Fast Money result overlay -->
+<div class="overlay" id="overlay-fm-result">
+  <div class="overlay-card">
+    <div class="overlay-title" id="fm-result-title">⚡ FAST MONEY RESULTS</div>
+    <div class="fm-result-scores" id="fm-result-scores"></div>
+    <div class="overlay-desc" id="fm-result-desc"></div>
+    <button class="btn-overlay-action" onclick="backToGame()">← BACK TO GAME</button>
+  </div>
+</div>
+
+<canvas id="confetti-canvas"></canvas>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+//  QUESTION BANK — edit/add here freely
+// ═══════════════════════════════════════════════════════════
+const QUESTIONS = [
+  {
+    q: "Name something people do before going to bed.",
+    answers: [
+      { a: "Brush teeth", pts: 42 },
+      { a: "Watch TV / phone", pts: 28 },
+      { a: "Read a book", pts: 12 },
+      { a: "Take a shower", pts: 8 },
+      { a: "Pray / meditate", pts: 5 },
+      { a: "Set an alarm", pts: 5 },
+    ]
+  },
+  {
+    q: "Name a reason someone might call in sick to work.",
+    answers: [
+      { a: "Actually sick / cold", pts: 45 },
+      { a: "Hangover", pts: 22 },
+      { a: "Just don't want to go", pts: 14 },
+      { a: "Family emergency", pts: 10 },
+      { a: "Mental health day", pts: 6 },
+      { a: "Appointment", pts: 3 },
+    ]
+  },
+  {
+    q: "Name something you find in a doctor's waiting room.",
+    answers: [
+      { a: "Old magazines", pts: 38 },
+      { a: "Uncomfortable chairs", pts: 25 },
+      { a: "Other sick people", pts: 17 },
+      { a: "TV / screen", pts: 10 },
+      { a: "Tissues / sanitizer", pts: 7 },
+      { a: "Fish tank", pts: 3 },
+    ]
+  },
+  {
+    q: "Name something people argue about on a road trip.",
+    answers: [
+      { a: "Music / radio", pts: 36 },
+      { a: "Temperature / AC", pts: 24 },
+      { a: "Directions / GPS", pts: 18 },
+      { a: "When to stop", pts: 12 },
+      { a: "Who's driving", pts: 7 },
+      { a: "Bathroom breaks", pts: 3 },
+    ]
+  },
+  {
+    q: "Name a food people eat too much of.",
+    answers: [
+      { a: "Pizza", pts: 32 },
+      { a: "Chips / crisps", pts: 26 },
+      { a: "Chocolate / sweets", pts: 20 },
+      { a: "Fast food / burgers", pts: 12 },
+      { a: "Ice cream", pts: 7 },
+      { a: "Bread / carbs", pts: 3 },
+    ]
+  },
+  {
+    q: "Name something people do when they're nervous.",
+    answers: [
+      { a: "Sweat", pts: 33 },
+      { a: "Talk too much / ramble", pts: 24 },
+      { a: "Bite nails", pts: 18 },
+      { a: "Pace / fidget", pts: 13 },
+      { a: "Laugh awkwardly", pts: 8 },
+      { a: "Go quiet", pts: 4 },
+    ]
+  },
+  {
+    q: "Name a reason a flight might be delayed.",
+    answers: [
+      { a: "Bad weather", pts: 40 },
+      { a: "Technical / mechanical issue", pts: 28 },
+      { a: "Late arriving aircraft", pts: 14 },
+      { a: "Crew shortage", pts: 9 },
+      { a: "Security / passenger issue", pts: 6 },
+      { a: "Air traffic control", pts: 3 },
+    ]
+  },
+  {
+    q: "Name something you might find under the couch.",
+    answers: [
+      { a: "Coins / change", pts: 38 },
+      { a: "TV remote", pts: 27 },
+      { a: "Dust bunnies", pts: 16 },
+      { a: "Socks / clothes", pts: 10 },
+      { a: "Pet toys", pts: 6 },
+      { a: "Food crumbs / snacks", pts: 3 },
+    ]
+  },
+  {
+    q: "Name something people do at the gym besides exercise.",
+    answers: [
+      { a: "Check their phone", pts: 40 },
+      { a: "Look in the mirror", pts: 22 },
+      { a: "Chat / socialise", pts: 18 },
+      { a: "Listen to music", pts: 10 },
+      { a: "Take selfies", pts: 7 },
+      { a: "Sit on equipment", pts: 3 },
+    ]
+  },
+  {
+    q: "Name a gift people always regift.",
+    answers: [
+      { a: "Candles", pts: 35 },
+      { a: "Wine / alcohol", pts: 25 },
+      { a: "Chocolates / food basket", pts: 17 },
+      { a: "Ugly sweater / clothes", pts: 12 },
+      { a: "Perfume / cologne", pts: 8 },
+      { a: "Random mug", pts: 3 },
+    ]
+  },
+  {
+    q: "Name something that always gets lost at home.",
+    answers: [
+      { a: "TV remote", pts: 36 },
+      { a: "Keys", pts: 29 },
+      { a: "Phone", pts: 16 },
+      { a: "Socks (one)", pts: 10 },
+      { a: "Glasses / sunglasses", pts: 6 },
+      { a: "Charger / cable", pts: 3 },
+    ]
+  },
+  {
+    q: "Name something people buy and never use.",
+    answers: [
+      { a: "Exercise equipment / gym gear", pts: 38 },
+      { a: "Kitchen gadgets / appliances", pts: 24 },
+      { a: "Books", pts: 16 },
+      { a: "Clothes / shoes", pts: 12 },
+      { a: "Subscriptions", pts: 7 },
+      { a: "Craft supplies", pts: 3 },
+    ]
+  },
+  {
+    q: "Name something you do when you can't fall asleep.",
+    answers: [
+      { a: "Scroll phone / social media", pts: 40 },
+      { a: "Toss and turn", pts: 22 },
+      { a: "Get up and walk around", pts: 15 },
+      { a: "Watch TV", pts: 12 },
+      { a: "Count sheep / deep breathing", pts: 7 },
+      { a: "Eat something", pts: 4 },
+    ]
+  },
+  {
+    q: "Name a reason people are late to a wedding.",
+    answers: [
+      { a: "Traffic / parking", pts: 34 },
+      { a: "Got lost / wrong address", pts: 26 },
+      { a: "Outfit emergency", pts: 18 },
+      { a: "Forgot directions / invitation", pts: 12 },
+      { a: "Childcare issues", pts: 7 },
+      { a: "Slept through alarm", pts: 3 },
+    ]
+  },
+  {
+    q: "Name something people do the moment they get home.",
+    answers: [
+      { a: "Take off shoes", pts: 35 },
+      { a: "Change clothes", pts: 28 },
+      { a: "Check phone / collapse on couch", pts: 18 },
+      { a: "Go to the bathroom", pts: 10 },
+      { a: "Make food / drink", pts: 6 },
+      { a: "Pet their animal", pts: 3 },
+    ]
+  },
+];
+
+// Fast Money questions
+const FM_QUESTIONS = [
+  { q: "Name something you do every morning.", answers: ["Brush teeth","Shower","Make coffee","Check phone","Eat breakfast"] },
+  { q: "Name an animal with a long neck.", answers: ["Giraffe","Swan","Flamingo","Ostrich","Camel"] },
+  { q: "Name something you'd find at a birthday party.", answers: ["Cake","Balloons","Presents","Candles","Decorations"] },
+  { q: "Name a colour in a rainbow.", answers: ["Red","Blue","Yellow","Green","Orange"] },
+  { q: "Name something you can do in 5 minutes.", answers: ["Make coffee","Brush teeth","Send an email","Make a sandwich","Take a shower"] },
+];
+
+// ═══════════════════════════════════════════════════════════
+//  GAME STATE
+// ═══════════════════════════════════════════════════════════
+let G = {
+  teams: ["Team 1", "Team 2"],
+  scores: [0, 0],
+  control: 0,          // 0 or 1
+  qIdx: 0,
+  strikes: 0,
+  pot: 0,
+  revealed: [],        // booleans per answer
+  stealPhase: false,
+};
+
+// FM state
+let FM = {
+  p1Answers: [],
+  p2Answers: [],
+  p1Scores: [],
+  p2Scores: [],
+  currentPlayer: 1,
+  total1: 0,
+  total2: 0,
+};
+
+// ═══════════════════════════════════════════════════════════
+//  AUDIO
+// ═══════════════════════════════════════════════════════════
+const ctx = (() => { try { return new (window.AudioContext || window.webkitAudioContext)(); } catch(e){ return null; } })();
+
+function playTone(freq, dur, type='sine', gainVal=0.3) {
+  if (!ctx) return;
+  try {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, ctx.currentTime);
+    gain.gain.setValueAtTime(gainVal, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+    osc.start(); osc.stop(ctx.currentTime + dur);
+  } catch(e){}
+}
+function soundCorrect() {
+  playTone(523, 0.12); setTimeout(()=>playTone(659,0.12),110); setTimeout(()=>playTone(784,0.25),220);
+}
+function soundStrike() {
+  playTone(120, 0.4, 'sawtooth', 0.5);
+}
+function soundWin() {
+  [523,659,784,1047].forEach((f,i)=>setTimeout(()=>playTone(f,0.3),i*120));
+}
+
+// ═══════════════════════════════════════════════════════════
+//  SCREENS
+// ═══════════════════════════════════════════════════════════
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ═══════════════════════════════════════════════════════════
+//  SETUP
+// ═══════════════════════════════════════════════════════════
+function startGame() {
+  const t1 = document.getElementById('team1-input').value.trim() || 'Team 1';
+  const t2 = document.getElementById('team2-input').value.trim() || 'Team 2';
+  G.teams = [t1, t2];
+  G.scores = [0, 0];
+  G.control = 0;
+  G.qIdx = 0;
+  loadQuestion();
+  showScreen('screen-game');
+}
+
+function restartGame() {
+  closeOverlay('overlay-winner');
+  showScreen('screen-setup');
+}
+
+// ═══════════════════════════════════════════════════════════
+//  QUESTION LOAD
+// ═══════════════════════════════════════════════════════════
+function loadQuestion() {
+  if (G.qIdx >= QUESTIONS.length) {
+    endGame(); return;
+  }
+  const q = QUESTIONS[G.qIdx];
+  G.strikes = 0;
+  G.pot = 0;
+  G.stealPhase = false;
+  G.revealed = q.answers.map(() => false);
+
+  document.getElementById('q-number').textContent = `QUESTION ${G.qIdx+1} OF ${QUESTIONS.length}`;
+  document.getElementById('q-text').textContent = q.q;
+  updateScoreboard();
+  renderGrid();
+  updateControls();
+}
+
+function renderGrid() {
+  const q = QUESTIONS[G.qIdx];
+  const grid = document.getElementById('answer-grid');
+  grid.innerHTML = q.answers.map((a,i)=>`
+    <div class="answer-cell${G.revealed[i]?' revealed':''}" id="cell-${i}" onclick="revealAnswer(${i})">
+      <div class="flip-inner">
+        <div class="flip-front"><div class="flip-front-num">${i+1}</div></div>
+        <div class="flip-back">
+          <div class="flip-answer">${i+1}. ${a.a}</div>
+          <div class="flip-pts">${a.pts}</div>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+// ═══════════════════════════════════════════════════════════
+//  REVEAL
+// ═══════════════════════════════════════════════════════════
+function revealAnswer(idx) {
+  if (G.revealed[idx]) return;
+  if (G.stealPhase) return; // handled separately
+  G.revealed[idx] = true;
+  G.pot += QUESTIONS[G.qIdx].answers[idx].pts;
+  const cell = document.getElementById(`cell-${idx}`);
+  cell.classList.add('revealed','revealed-correct');
+  soundCorrect();
+  updatePot();
+  checkBoardCleared();
+}
+
+function updatePot() {
+  document.getElementById('pot-display').textContent = G.pot;
+}
+
+function checkBoardCleared() {
+  if (G.revealed.every(r=>r)) {
+    awardPot(G.control, false);
+  }
+}
+
+// ═══════════════════════════════════════════════════════════
+//  STRIKES
+// ═══════════════════════════════════════════════════════════
+function addStrike() {
+  if (G.stealPhase) return;
+  G.strikes = Math.min(G.strikes + 1, 3);
+  updateStrikeDisplay();
+  soundStrike();
+  if (G.strikes === 3) {
+    triggerSteal();
+  }
+}
+
+function updateStrikeDisplay() {
+  [1,2,3].forEach(n=>{
+    const el = document.getElementById(`sx${n}`);
+    el.classList.toggle('active', n <= G.strikes);
+  });
+}
+
+// ═══════════════════════════════════════════════════════════
+//  STEAL
+// ═══════════════════════════════════════════════════════════
+function triggerSteal() {
+  G.stealPhase = true;
+  const stealTeam = 1 - G.control;
+  const q = QUESTIONS[G.qIdx];
+  const hidden = q.answers.filter((_,i)=>!G.revealed[i]);
+
+  document.getElementById('steal-desc').textContent =
+    `${G.teams[stealTeam]} — pick an answer to steal the ${G.pot}-point pot!`;
+
+  document.getElementById('steal-buttons').innerHTML = hidden.map(a=>
+    `<button class="btn-steal-opt" onclick="handleSteal('${a.a.replace(/'/g,"\\'")}')">
+      ${a.a}
+    </button>`
+  ).join('') + `<button class="btn-steal-opt" style="border-color:#d62b2b;color:#f99;" onclick="handleSteal(null)">❌ We can't guess it</button>`;
+
+  document.getElementById('overlay-steal').classList.add('show');
+}
+
+function handleSteal(answer) {
+  document.getElementById('overlay-steal').classList.remove('show');
+  if (!answer) {
+    // Original team keeps pot
+    awardPot(G.control, false, "original");
+    return;
+  }
+  const q = QUESTIONS[G.qIdx];
+  const match = q.answers.findIndex(a =>
+    a.a.toLowerCase() === answer.toLowerCase() && !G.revealed[q.answers.indexOf(a)]
+  );
+  // Fuzzy: find by text
+  const exactIdx = q.answers.findIndex(a => a.a === answer);
+  if (exactIdx >= 0 && !G.revealed[exactIdx]) {
+    // Steal succeeds
+    G.revealed[exactIdx] = true;
+    G.pot += q.answers[exactIdx].pts;
+    renderGrid();
+    awardPot(1 - G.control, true);
+  } else {
+    awardPot(G.control, false, "original");
+  }
+}
+
+// ═══════════════════════════════════════════════════════════
+//  POT AWARD
+// ═══════════════════════════════════════════════════════════
+function awardPot(teamIdx, wasSteal, reason='') {
+  G.scores[teamIdx] += G.pot;
+  soundWin();
+  const title = wasSteal ? `🥷 STEAL! ${G.teams[teamIdx]} wins the pot!`
+    : reason === 'original' ? `💰 ${G.teams[teamIdx]} keeps the pot!`
+    : `💰 ${G.teams[teamIdx]} wins the pot!`;
+  document.getElementById('pot-won-title').textContent = title;
+  document.getElementById('pot-won-desc').textContent =
+    `+${G.pot} points! ${G.teams[teamIdx]} total: ${G.scores[teamIdx]}`;
+  updateScoreboard();
+  document.getElementById('overlay-pot-won').classList.add('show');
+}
+
+function closePotOverlay() {
+  document.getElementById('overlay-pot-won').classList.remove('show');
+  G.qIdx++;
+  if (G.qIdx >= QUESTIONS.length) { endGame(); return; }
+  // Alternate control
+  G.control = 1 - G.control;
+  loadQuestion();
+}
+
+// ═══════════════════════════════════════════════════════════
+//  NEXT QUESTION (manual skip)
+// ═══════════════════════════════════════════════════════════
+function nextQuestion() {
+  if (G.pot > 0) { awardPot(G.control, false); return; }
+  G.qIdx++;
+  G.control = 1 - G.control;
+  if (G.qIdx >= QUESTIONS.length) { endGame(); return; }
+  loadQuestion();
+}
+
+// ═══════════════════════════════════════════════════════════
+//  SCOREBOARD & CONTROLS
+// ═══════════════════════════════════════════════════════════
+function updateScoreboard() {
+  document.getElementById('t1-name').textContent = G.teams[0];
+  document.getElementById('t2-name').textContent = G.teams[1];
+  document.getElementById('t1-score').textContent = G.scores[0];
+  document.getElementById('t2-score').textContent = G.scores[1];
+  document.getElementById('t1-box').classList.toggle('active-team', G.control===0);
+  document.getElementById('t2-box').classList.toggle('active-team', G.control===1);
+  updatePot();
+}
+
+function updateControls() {
+  document.getElementById('control-display').textContent = G.teams[G.control];
+  updateStrikeDisplay();
+}
+
+// ═══════════════════════════════════════════════════════════
+//  END GAME
+// ═══════════════════════════════════════════════════════════
+function endGame() {
+  const [s0,s1] = G.scores;
+  let winnerName, desc;
+  if (s0 > s1) { winnerName = G.teams[0]; desc = `${s0} vs ${s1} points`; }
+  else if (s1 > s0) { winnerName = G.teams[1]; desc = `${s1} vs ${s0} points`; }
+  else { winnerName = "IT'S A TIE!"; desc = `${s0} points each!`; }
+  document.getElementById('winner-name-display').textContent = winnerName;
+  document.getElementById('winner-score-desc').textContent = desc;
+  document.getElementById('overlay-winner').classList.add('show');
+  launchConfetti();
+  soundWin();
+}
+
+// ═══════════════════════════════════════════════════════════
+//  FAST MONEY
+// ═══════════════════════════════════════════════════════════
+function goFastMoney() {
+  FM = { p1Answers:[], p2Answers:[], p1Scores:[], p2Scores:[], currentPlayer:1, total1:0, total2:0 };
+  renderFMQuestions(1);
+  showScreen('screen-fm');
+}
+
+function renderFMQuestions(player) {
+  FM.currentPlayer = player;
+  document.getElementById('fm-player-label').textContent =
+    `PLAYER ${player} — Answer fast!${player===2?' (Can\'t repeat Player 1)':''}`;
+  document.getElementById('fm-action-btn').textContent = player===1 ? 'LOCK IN P1 ANSWERS ✔' : 'LOCK IN P2 ANSWERS ✔';
+  document.getElementById('fm-round-total').textContent = '0';
+
+  const qHtml = FM_QUESTIONS.map((fq,i)=>`
+    <div class="fm-q-row">
+      <div class="fm-q-num">${i+1}</div>
+      <div class="fm-q-text">${fq.q}</div>
+      <input class="fm-q-input" id="fm-input-${i}" placeholder="Your answer..."
+        oninput="calcFMTotal()"
+        ${player===2 ? `onfocus="checkP1('${fq.answers.join('|').replace(/'/g,"\\'")}')"` : ''}/>
+      <div class="fm-q-pts" id="fm-pts-${i}">—</div>
+    </div>`).join('');
+  document.getElementById('fm-questions').innerHTML = qHtml;
+}
+
+function calcFMTotal() {
+  let total = 0;
+  FM_QUESTIONS.forEach((fq,i)=>{
+    const val = (document.getElementById(`fm-input-${i}`)?.value||'').trim().toLowerCase();
+    const matched = fq.answers.findIndex(a=>a.toLowerCase()===val);
+    const pts = matched>=0 ? Math.round(100/(matched+1)*0.9+10) : 0;
+    const ptsEl = document.getElementById(`fm-pts-${i}`);
+    if (ptsEl) ptsEl.textContent = pts>0 ? pts : '—';
+    total += pts;
+  });
+  document.getElementById('fm-round-total').textContent = total;
+  return total;
+}
+
+function fmAction() {
+  const scores = [];
+  const answers = [];
+  FM_QUESTIONS.forEach((fq,i)=>{
+    const val = (document.getElementById(`fm-input-${i}`)?.value||'').trim();
+    const low = val.toLowerCase();
+    const matched = fq.answers.findIndex(a=>a.toLowerCase()===low);
+    const pts = matched>=0 ? Math.round(100/(matched+1)*0.9+10) : 0;
+    scores.push(pts);
+    answers.push(val);
+  });
+
+  if (FM.currentPlayer===1) {
+    FM.p1Answers = answers;
+    FM.p1Scores = scores;
+    FM.total1 = scores.reduce((a,b)=>a+b,0);
+    renderFMQuestions(2);
+  } else {
+    // Check for repeats
+    FM.p2Answers = answers.map((a,i)=>{
+      if (FM.p1Answers[i]?.toLowerCase()===a.toLowerCase()) return '(repeated—no points)';
+      return a;
+    });
+    FM.p2Scores = scores.map((s,i)=>{
+      if (FM.p1Answers[i]?.toLowerCase()===answers[i].toLowerCase()) return 0;
+      return s;
+    });
+    FM.total2 = FM.p2Scores.reduce((a,b)=>a+b,0);
+    showFMResult();
+  }
+}
+
+function showFMResult() {
+  const grand = FM.total1 + FM.total2;
+  const threshold = 200;
+  const won = grand >= threshold;
+
+  document.getElementById('fm-result-title').textContent = won ? '🎉 YOU WIN FAST MONEY!' : '😬 SO CLOSE!';
+  document.getElementById('fm-result-scores').innerHTML = `
+    <div class="fm-result-col">
+      <div class="fm-result-pname">PLAYER 1</div>
+      <div class="fm-result-score">${FM.total1}</div>
+    </div>
+    <div class="fm-result-col" style="font-size:2rem;align-self:center;color:var(--gold);">+</div>
+    <div class="fm-result-col">
+      <div class="fm-result-pname">PLAYER 2</div>
+      <div class="fm-result-score">${FM.total2}</div>
+    </div>
+    <div class="fm-result-col" style="font-size:2rem;align-self:center;color:var(--gold);">=</div>
+    <div class="fm-result-col">
+      <div class="fm-result-pname">TOTAL</div>
+      <div class="fm-result-score" style="color:${won?'var(--gold3)':'var(--red)'}">${grand}</div>
+    </div>`;
+  document.getElementById('fm-result-desc').textContent =
+    won ? `🏆 ${grand} points — You beat the ${threshold}-point target!`
+        : `${grand} / ${threshold} — Need ${threshold-grand} more to win. Better luck next time!`;
+
+  if (won) { launchConfetti(); soundWin(); }
+  document.getElementById('overlay-fm-result').classList.add('show');
+}
+
+function backToGame() {
+  document.getElementById('overlay-fm-result').classList.remove('show');
+  showScreen('screen-game');
+}
+
+// ═══════════════════════════════════════════════════════════
+//  HELPERS
+// ═══════════════════════════════════════════════════════════
+function closeOverlay(id) {
+  document.getElementById(id).classList.remove('show');
+}
+
+// ═══════════════════════════════════════════════════════════
+//  CONFETTI
+// ═══════════════════════════════════════════════════════════
+function launchConfetti() {
+  const canvas = document.getElementById('confetti-canvas');
+  const ctx2 = canvas.getContext('2d');
+  canvas.width = innerWidth; canvas.height = innerHeight;
+  const pieces = Array.from({length:150},()=>({
+    x: Math.random()*innerWidth, y: -20,
+    size: 6+Math.random()*8, speed: 2+Math.random()*4,
+    angle: Math.random()*360, rot: (Math.random()-0.5)*6,
+    color: ['#f5c518','#ffd700','#e8a800','#ffffff','#1db954'][Math.floor(Math.random()*5)],
+    shape: Math.random()>.5?'rect':'circle'
+  }));
+  let frame;
+  function draw() {
+    ctx2.clearRect(0,0,canvas.width,canvas.height);
+    pieces.forEach(p=>{
+      p.y+=p.speed; p.x+=Math.sin(p.angle*Math.PI/180)*1.5; p.angle+=p.rot;
+      ctx2.save(); ctx2.translate(p.x,p.y); ctx2.rotate(p.angle*Math.PI/180);
+      ctx2.fillStyle=p.color;
+      if(p.shape==='rect'){ctx2.fillRect(-p.size/2,-p.size/2,p.size,p.size);}
+      else{ctx2.beginPath();ctx2.arc(0,0,p.size/2,0,Math.PI*2);ctx2.fill();}
+      ctx2.restore();
+    });
+    if(pieces.some(p=>p.y<canvas.height)) frame=requestAnimationFrame(draw);
+    else ctx2.clearRect(0,0,canvas.width,canvas.height);
+  }
+  if(frame) cancelAnimationFrame(frame);
+  draw();
+  setTimeout(()=>{ cancelAnimationFrame(frame); ctx2.clearRect(0,0,canvas.width,canvas.height); },5000);
+}
+
+// Enter key on setup
+document.getElementById('team2-input').addEventListener('keydown',e=>{ if(e.key==='Enter') startGame(); });
+</script>
+</body>
+</html>
